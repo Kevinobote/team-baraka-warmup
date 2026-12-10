@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Baraka To-Do · Team warmup
 
-## Getting Started
+Team Baraka's warmup for the ATF AI Challenge: a **to-do list web app with user accounts**, live on a public HTTPS URL. Passing the warmup unlocks the AI evaluation and the 90-day build.
 
-First, run the development server:
+- **The brief:** [docs/Warm_Up_Brief_ToDo_Web_App.pdf](docs/Warm_Up_Brief_ToDo_Web_App.pdf)
+- **Checklist:** [docs/CHECKLIST.md](docs/CHECKLIST.md), every requirement as a tick box
+- **Time:** 7 days from the moment the warmup unlocks
+- **Judged on:** how well we build, secure and ship it, not feature count. A feature that doesn't work on the live URL counts as missing.
+
+## How we split the work
+
+The work is broken into [GitHub issues](../../issues), grouped into three milestones:
+
+| Milestone | What | Rule |
+| --- | --- | --- |
+| **1 · Core app** | Accounts, lists, items, data privacy | Everything here is required |
+| **2 · Ship it** | Deploy, test account, final README, end-to-end check | Required: without a live URL we aren't judged |
+| **3 · Stretch** | Extras such as dark mode, filters, CI | Only after milestones 1 and 2 work on the live URL |
+
+**To pick an issue:**
+
+1. Open the [issues list](../../issues). Issues marked `good first issue` are a gentle start.
+2. Check the issue's **Depends on** line. Start only when those issues are done, or agree with whoever owns them.
+3. Comment "I'll take this" and assign yourself (**Assignees → assign yourself**). Take one issue at a time.
+4. If you're stuck for more than a few hours, say so in the issue or on WhatsApp. Asking early is better than missing the deadline.
+
+## How we work
+
+1. **Branch per issue:** `git switch -c 12-rename-list` (issue number, then a short name).
+2. **Small commits** with clear messages, e.g. `feat(lists): rename a list`.
+3. **Open a pull request** into `main` and write `Closes #12` in the description so the issue closes on merge.
+4. **One review** from a teammate before merging. Reviewers: try it locally, check it against the issue's "Done when" list, and look for leaked secrets.
+5. **Never commit secrets.** `.env.local` is git-ignored; only `.env.example` (with placeholder values) is committed.
+
+## Stack (proposed)
+
+| Part | Choice | Why |
+| --- | --- | --- |
+| Web app | Next.js 16 (App Router), React, TypeScript, Tailwind CSS | One codebase for pages and server code; free hosting on Vercel |
+| Accounts and database | Supabase (Auth + Postgres) | Password hashing is built in, and Row Level Security lets the database itself keep each user's data private |
+| Hosting | Vercel (app) + Supabase Cloud (database) | Both free and always on, so judges never hit a sleeping server |
+
+If you'd prefer a different stack, raise it in the first issue before anyone builds on this one.
+
+> **Heads-up:** this Next.js version has breaking changes from older tutorials. For example, `middleware.ts` is now `proxy.ts`. Read [AGENTS.md](AGENTS.md) and the docs in `node_modules/next/dist/docs/` before relying on an older guide.
+
+## Run it locally
+
+You need [Node.js](https://nodejs.org) 20 or later. You'll need [Docker](https://docs.docker.com/get-docker/) too once the database issue lands.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/Kevinobote/team-baraka-warmup.git
+cd team-baraka-warmup
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Issue #1 adds the local database setup; this section will grow as issues are merged.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deliverables (what we submit)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [ ] Live URL of the deployed app
+- [ ] Repository link (shared with the judges if private)
+- [ ] This README, finished: what we built, stack and hosting, how to run it locally, known issues
+- [ ] Test account (email and password) with at least one list holding both done and open items
+- [ ] Optional: a demo video of 3 minutes or less
