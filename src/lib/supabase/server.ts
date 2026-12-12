@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 // Create one client per request. Never share it between users.
 export async function createClient() {
@@ -31,3 +32,11 @@ export async function createClient() {
     },
   });
 }
+
+/** The signed-in user, or null. Verifies the session token; runs once per request. */
+export const getCurrentUser = cache(async () => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data) return null;
+  return { id: data.claims.sub, email: data.claims.email ?? "" };
+});
