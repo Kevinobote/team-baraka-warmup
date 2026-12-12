@@ -29,7 +29,7 @@ The work is broken into [GitHub issues](../../issues), grouped into three milest
 1. **Branch per issue:** `git switch -c 12-rename-list` (issue number, then a short name).
 2. **Small commits** with clear messages, e.g. `feat(lists): rename a list`.
 3. **Open a pull request** into `main` and write `Closes #12` in the description so the issue closes on merge.
-4. **One review** from a teammate before merging. Reviewers: try it locally, check it against the issue's "Done when" list, and look for leaked secrets.
+4. **The lead reviews and merges.** Anyone is welcome to review the lead's PRs. Reviewers: try it locally, check it against the issue's "Done when" list, and look for leaked secrets.
 5. **Never commit secrets.** `.env.local` is git-ignored; only `.env.example` (with placeholder values) is committed.
 
 ## Stack (proposed)
