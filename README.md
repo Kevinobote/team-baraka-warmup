@@ -46,16 +46,25 @@ If you'd prefer a different stack, raise it in the first issue before anyone bui
 
 ## Run it locally
 
-You need [Node.js](https://nodejs.org) 20 or later. You'll need [Docker](https://docs.docker.com/get-docker/) too once the database issue lands.
+You need [Node.js](https://nodejs.org) 22 or later and [Docker](https://docs.docker.com/get-docker/) (running).
 
 ```bash
 git clone https://github.com/Kevinobote/team-baraka-warmup.git
 cd team-baraka-warmup
 npm install
-npm run dev        # http://localhost:3000
+npx supabase start               # first run downloads the images, a few minutes
+cp .env.example .env.local
+npx supabase status              # prints the local API URL and publishable key
 ```
 
-Issue #1 adds the local database setup; this section will grow as issues are merged.
+Put those two values in `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, then:
+
+```bash
+npm run dev                      # http://localhost:3000
+npx supabase stop                # when you're done
+```
+
+Local sign-ups need no email confirmation. Supabase Studio, to look at the database, is at http://127.0.0.1:54323.
 
 ## Deliverables (what we submit)
 
