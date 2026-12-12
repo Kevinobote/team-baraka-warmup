@@ -66,6 +66,14 @@ npx supabase stop                # when you're done
 
 Local sign-ups need no email confirmation. Supabase Studio, to look at the database, is at http://127.0.0.1:54323.
 
+After pulling changes that add a migration, run `npx supabase migration up` to apply it.
+
+To check that users can't reach each other's data, with the database running:
+
+```bash
+npm run test:rls
+```
+
 ## Deliverables (what we submit)
 
 - [ ] Live URL of the deployed app
