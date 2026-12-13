@@ -1,4 +1,8 @@
-export type FormState = { error?: string; email?: string };
+/** What a form action returns. `email` and `text` refill the form after an error. */
+export type FormState = { error?: string; email?: string; text?: string };
+
+/** The database enforces the same limit (lists_name_length). */
+export const LIST_NAME_MAX = 100;
 
 /** Keep this in step with minimum_password_length in Supabase, locally and live. */
 export const PASSWORD_MIN = 8;
@@ -30,5 +34,12 @@ export function validateNewPassword(password: string): string | null {
   if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) {
     return "That password is too long. Use a shorter one.";
   }
+  return null;
+}
+
+/** What's wrong with a list name or similar text, or null. `what` is e.g. "list name". */
+export function validateText(text: string, what: string, max: number): string | null {
+  if (!text) return `Enter a ${what}.`;
+  if (text.length > max) return `Keep the ${what} to ${max} characters or fewer.`;
   return null;
 }
