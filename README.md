@@ -1,5 +1,13 @@
 # Baraka To-Do · Team warmup
 
+## For judges
+
+- **Live app:** https://team-baraka-warmup.vercel.app
+- **Email:** `judges@example.com`
+- **Password:** `letsget2onemil`
+
+This demo account already has a "Groceries" list with done and open items.
+
 Team Baraka's warmup for the ATF AI Challenge: a **to-do list web app with user accounts**, live on a public HTTPS URL. Passing the warmup unlocks the AI evaluation and the 90-day build.
 
 - **The brief:** [docs/Warm_Up_Brief_ToDo_Web_App.pdf](docs/Warm_Up_Brief_ToDo_Web_App.pdf)
