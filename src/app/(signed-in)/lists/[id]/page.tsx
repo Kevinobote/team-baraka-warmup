@@ -33,8 +33,10 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
   // Someone else's list looks exactly like one that doesn't exist: the database returns nothing.
   const { data: list, error } = await supabase
     .from("lists")
-    .select("id, name, items(id, text)")
+    .select("id, name, items(id, text, done)")
     .eq("id", id)
+    // Open items first, done ones at the bottom, each group oldest first.
+    .order("done", { referencedTable: "items", ascending: true })
     .order("created_at", { referencedTable: "items", ascending: true })
     .maybeSingle();
 
