@@ -24,3 +24,28 @@ export async function createList(_prev: FormState, form: FormData): Promise<Form
   revalidatePath("/");
   return {};
 }
+
+export async function renameList(listId: string, _prev: FormState, form: FormData): Promise<FormState> {
+  const name = field(form, "text").trim();
+  const invalid = validateText(name, "list name", LIST_NAME_MAX);
+  if (invalid) return { error: invalid, text: name };
+
+  if (!(await getCurrentUser())) redirect("/login");
+
+  const supabase = await createClient();
+  // If the database rules block the update, no row comes back and there may be no error.
+  const { data, error } = await supabase
+    .from("lists")
+    .update({ name })
+    .eq("id", listId)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error("Renaming a list failed:", error?.message ?? "no row updated");
+    return { error: "Couldn't rename the list. Please try again.", text: name };
+  }
+
+  revalidatePath("/", "layout"); // refreshes both the list page and the home page
+  return {};
+}
