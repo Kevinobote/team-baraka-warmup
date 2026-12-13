@@ -1,17 +1,38 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useId,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
-import { editItem } from "@/app/actions/items";
+import { deleteItem, editItem, setItemDone } from "@/app/actions/items";
 import type { FormState } from "@/lib/validation";
 
-type Item = { id: string; text: string };
+type Item = { id: string; text: string; done: boolean };
 
-/** One item in a list. Edit swaps the text for a box with Save and Cancel. */
+/** One item in a list: tick it off, delete it, or edit it. Edit swaps the text for a box with Save and Cancel. */
 export function ItemRow({ item }: { item: Item }) {
   const [editing, setEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
+  const [done, setOptimisticDone] = useOptimistic(item.done);
+  const [error, setError] = useState<string>();
+  const [pending, startChange] = useTransition();
+
+  function change(action: () => Promise<FormState>, optimisticDone?: boolean) {
+    startChange(async () => {
+      if (optimisticDone !== undefined) setOptimisticDone(optimisticDone);
+      setError(undefined);
+      const result = await action();
+      setError(result.error);
+    });
+  }
 
   // Closing the box puts keyboard users back on the Edit button they came from.
   useEffect(() => {
@@ -31,8 +52,23 @@ export function ItemRow({ item }: { item: Item }) {
       {editing ? (
         <EditForm item={item} onClose={close} />
       ) : (
-        <div className="flex items-center gap-2">
-          <p className="min-w-0 flex-1 pl-1 wrap-anywhere">{item.text}</p>
+        <div className="flex items-center gap-1">
+          <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
+            <input
+              type="checkbox"
+              className="size-5 cursor-pointer accent-accent"
+              aria-label={`Done: ${item.text}`}
+              checked={done}
+              disabled={pending}
+              onChange={(event) => {
+                const next = event.target.checked;
+                change(() => setItemDone(item.id, next), next);
+              }}
+            />
+          </label>
+          <p className={`min-w-0 flex-1 wrap-anywhere ${done ? "text-muted line-through" : ""}`}>
+            {item.text}
+          </p>
           <button
             ref={editButton}
             type="button"
@@ -42,7 +78,21 @@ export function ItemRow({ item }: { item: Item }) {
           >
             Edit
           </button>
+          <button
+            type="button"
+            className="btn-ghost shrink-0"
+            aria-label={`Delete ${item.text}`}
+            disabled={pending}
+            onClick={() => change(() => deleteItem(item.id))}
+          >
+            Delete
+          </button>
         </div>
+      )}
+      {error && (
+        <p role="alert" className="error mt-2">
+          {error}
+        </p>
       )}
     </li>
   );

@@ -57,3 +57,38 @@ export async function editItem(
   revalidatePath(`/lists/${item.list_id}`);
   return {};
 }
+
+export async function setItemDone(itemId: string, done: boolean): Promise<FormState> {
+  if (!(await getCurrentUser())) redirect("/login");
+
+  const supabase = await createClient();
+  const { data: item, error } = await supabase
+    .from("items")
+    .update({ done })
+    .eq("id", itemId)
+    .select("list_id")
+    .maybeSingle();
+  if (error) {
+    console.error("Marking an item failed:", error.message);
+    return { error: "Couldn't save the change. Please try again." };
+  }
+  if (!item) return { error: "This item no longer exists. Refresh the page." };
+
+  revalidatePath(`/lists/${item.list_id}`);
+  return {};
+}
+
+export async function deleteItem(itemId: string): Promise<FormState> {
+  if (!(await getCurrentUser())) redirect("/login");
+
+  const supabase = await createClient();
+  // An item that's already gone isn't an error: the page just needs to catch up.
+  const { error } = await supabase.from("items").delete().eq("id", itemId);
+  if (error) {
+    console.error("Deleting an item failed:", error.message);
+    return { error: "Couldn't delete the item. Please try again." };
+  }
+
+  revalidatePath("/lists/[id]", "page");
+  return {};
+}
