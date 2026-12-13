@@ -62,6 +62,8 @@ export function ItemRow({ item }: { item: Item }) {
               disabled={pending}
               onChange={(event) => {
                 const next = event.target.checked;
+                // A short buzz for finishing something, where the device supports it.
+                if (next) navigator.vibrate?.(10);
                 change(() => setItemDone(item.id, next), next);
               }}
             />

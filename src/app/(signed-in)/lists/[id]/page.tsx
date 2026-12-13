@@ -70,7 +70,7 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
         className="rounded-xl border-l-4 px-4 py-3"
         style={{ borderColor: color, background: `color-mix(in srgb, ${color} 10%, transparent)` }}
       >
-        <h1 className="text-2xl font-semibold wrap-anywhere">{list.name}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{list.name}</h1>
         <p className="mt-1 text-muted">{openItemsLabel(open)}</p>
         <Progress done={total - open} total={total} color={color} />
       </div>
