@@ -53,7 +53,7 @@ export function ItemRow({ item }: { item: Item }) {
         <EditForm item={item} onClose={close} />
       ) : (
         <div className="flex items-center gap-1">
-          <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
+          <label className="tick flex size-11 shrink-0 cursor-pointer items-center justify-center">
             <input
               type="checkbox"
               className="size-5 cursor-pointer accent-accent"
@@ -66,8 +66,10 @@ export function ItemRow({ item }: { item: Item }) {
               }}
             />
           </label>
-          <p className={`min-w-0 flex-1 wrap-anywhere ${done ? "text-muted line-through" : ""}`}>
-            {item.text}
+          <p className="min-w-0 flex-1 wrap-anywhere">
+            <span className="strike" data-done={done}>
+              {item.text}
+            </span>
           </p>
           <button
             ref={editButton}

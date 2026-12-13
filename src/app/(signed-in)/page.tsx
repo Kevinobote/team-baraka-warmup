@@ -4,7 +4,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { createList } from "@/app/actions/lists";
+import { Progress } from "@/components/Progress";
 import { TextForm } from "@/components/TextForm";
+import { listColor } from "@/lib/list-color";
 import { openItemsLabel } from "@/lib/open-items";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
@@ -27,9 +29,9 @@ async function Lists() {
   // No user filter needed: the database only returns the signed-in user's own lists.
   const { data: lists, error } = await supabase
     .from("lists")
-    // The database counts each list's open items; a list with none still shows up.
-    .select("id, name, items(count)")
-    .eq("items.done", false)
+    // The database counts each list's items, all and open; a list with none still shows up.
+    .select("id, name, total:items(count), open:items(count)")
+    .eq("open.done", false)
     .order("created_at", { ascending: true });
   if (error) console.error("Loading lists failed:", error.message);
 
@@ -51,19 +53,26 @@ async function Lists() {
       )}
       {lists && lists.length > 0 && (
         <ul className="flex flex-col gap-3">
-          {lists.map((list) => (
-            <li key={list.id}>
-              <Link
-                href={`/lists/${list.id}`}
-                className="card block p-4 font-medium wrap-anywhere hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                {list.name}
-                <span className="mt-1 block text-sm font-normal text-muted">
-                  {openItemsLabel(list.items[0]?.count ?? 0)}
-                </span>
-              </Link>
-            </li>
-          ))}
+          {lists.map((list) => {
+            const total = list.total[0]?.count ?? 0;
+            const open = list.open[0]?.count ?? 0;
+            const color = listColor(list.id);
+            return (
+              <li key={list.id}>
+                <Link
+                  href={`/lists/${list.id}`}
+                  className="card card-link block border-l-4 p-4 font-medium wrap-anywhere"
+                  style={{ borderLeftColor: color }}
+                >
+                  {list.name}
+                  <span className="mt-1 block text-sm font-normal text-muted">
+                    {openItemsLabel(open)}
+                  </span>
+                  <Progress done={total - open} total={total} color={color} />
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </>
