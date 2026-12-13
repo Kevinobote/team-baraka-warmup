@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { createList } from "@/app/actions/lists";
 import { TextForm } from "@/components/TextForm";
+import { openItemsLabel } from "@/lib/open-items";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
 export default function ListsPage() {
@@ -26,7 +27,9 @@ async function Lists() {
   // No user filter needed: the database only returns the signed-in user's own lists.
   const { data: lists, error } = await supabase
     .from("lists")
-    .select("id, name")
+    // The database counts each list's open items; a list with none still shows up.
+    .select("id, name, items(count)")
+    .eq("items.done", false)
     .order("created_at", { ascending: true });
   if (error) console.error("Loading lists failed:", error.message);
 
@@ -55,6 +58,9 @@ async function Lists() {
                 className="card block p-4 font-medium wrap-anywhere hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {list.name}
+                <span className="mt-1 block text-sm font-normal text-muted">
+                  {openItemsLabel(list.items[0]?.count ?? 0)}
+                </span>
               </Link>
             </li>
           ))}
