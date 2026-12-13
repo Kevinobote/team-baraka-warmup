@@ -1,12 +1,16 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createList } from "@/app/actions/lists";
+import { TextForm } from "@/components/TextForm";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
 export default function ListsPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
+      <h1 className="text-2xl font-semibold">Your lists</h1>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Lists />
       </Suspense>
@@ -16,14 +20,46 @@ export default function ListsPage() {
 
 async function Lists() {
   await connection(); // per-user data: always render at request time
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!(await getCurrentUser())) redirect("/login");
 
-  // Issue #7 replaces this with the user's lists.
+  const supabase = await createClient();
+  // No user filter needed: the database only returns the signed-in user's own lists.
+  const { data: lists, error } = await supabase
+    .from("lists")
+    .select("id, name")
+    .order("created_at", { ascending: true });
+  if (error) console.error("Loading lists failed:", error.message);
+
   return (
     <>
-      <h1 className="text-2xl font-semibold">Your lists</h1>
-      <p className="card text-muted">Your lists will appear here soon.</p>
+      <TextForm
+        action={createList}
+        label="New list name"
+        placeholder="New list, e.g. Groceries"
+        submitLabel="Create list"
+      />
+      {error && (
+        <p role="alert" className="error">
+          Couldn&apos;t load your lists. Refresh the page to try again.
+        </p>
+      )}
+      {lists?.length === 0 && (
+        <p className="card text-muted">No lists yet. Create your first one above.</p>
+      )}
+      {lists && lists.length > 0 && (
+        <ul className="flex flex-col gap-3">
+          {lists.map((list) => (
+            <li key={list.id}>
+              <Link
+                href={`/lists/${list.id}`}
+                className="card block p-4 font-medium wrap-anywhere hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {list.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
