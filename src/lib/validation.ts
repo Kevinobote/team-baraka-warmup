@@ -1,5 +1,10 @@
 export type FormState = { error?: string; email?: string };
 
+/** Keep this in step with minimum_password_length in Supabase, locally and live. */
+export const PASSWORD_MIN = 8;
+/** Supabase can't store passwords longer than this many bytes. */
+const PASSWORD_MAX_BYTES = 72;
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** A form field as a string ("" when missing). */
@@ -14,5 +19,16 @@ export function validateCredentials(email: string, password: string): string | n
   if (!email) return "Enter your email.";
   if (!EMAIL_RE.test(email)) return "Enter a valid email address, like name@example.com.";
   if (!password) return "Enter your password.";
+  return null;
+}
+
+/** What's wrong with a new password, or null. */
+export function validateNewPassword(password: string): string | null {
+  if (password.length < PASSWORD_MIN) {
+    return `Use a password with at least ${PASSWORD_MIN} characters.`;
+  }
+  if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) {
+    return "That password is too long. Use a shorter one.";
+  }
   return null;
 }
