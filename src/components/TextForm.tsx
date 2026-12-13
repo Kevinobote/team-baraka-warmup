@@ -16,13 +16,17 @@ type Props = {
 export function TextForm({ action, label, placeholder, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const errorId = useId();
+  const inputId = useId();
 
   return (
     <form action={formAction} className="flex flex-col gap-2" noValidate>
+      <label htmlFor={inputId} className="-mb-1 text-sm font-medium">
+        {label}
+      </label>
       <div className="flex gap-2">
         <input
+          id={inputId}
           name="text"
-          aria-label={label}
           placeholder={placeholder}
           defaultValue={state.text}
           autoComplete="off"

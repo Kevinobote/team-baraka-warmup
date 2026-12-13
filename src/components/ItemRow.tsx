@@ -21,6 +21,8 @@ export function ItemRow({ item }: { item: Item }) {
   const [editing, setEditing] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
+  const checkbox = useRef<HTMLInputElement>(null);
+  const keepFocus = useRef(false);
   const [done, setOptimisticDone] = useOptimistic(item.done);
   const [error, setError] = useState<string>();
   const [pending, startChange] = useTransition();
@@ -33,6 +35,12 @@ export function ItemRow({ item }: { item: Item }) {
       setError(result.error);
     });
   }
+
+  // A ticked item moves down the list, which can drop keyboard focus. Give it back.
+  useEffect(() => {
+    if (keepFocus.current && document.activeElement === document.body) checkbox.current?.focus();
+    keepFocus.current = false;
+  }, [item.done]);
 
   // Closing the box puts keyboard users back on the Edit button they came from.
   useEffect(() => {
@@ -54,16 +62,18 @@ export function ItemRow({ item }: { item: Item }) {
       ) : (
         <div className="flex items-center gap-1">
           <label className="tick flex size-11 shrink-0 cursor-pointer items-center justify-center">
+            {/* Never disabled: that would drop focus, and a mistake should be undoable at once. */}
             <input
+              ref={checkbox}
               type="checkbox"
               className="size-5 cursor-pointer accent-accent"
               aria-label={`Done: ${item.text}`}
               checked={done}
-              disabled={pending}
               onChange={(event) => {
                 const next = event.target.checked;
                 // A short buzz for finishing something, where the device supports it.
                 if (next) navigator.vibrate?.(10);
+                keepFocus.current = document.activeElement === event.target;
                 change(() => setItemDone(item.id, next), next);
               }}
             />
@@ -87,7 +97,13 @@ export function ItemRow({ item }: { item: Item }) {
             className="btn-ghost shrink-0"
             aria-label={`Delete ${item.text}`}
             disabled={pending}
-            onClick={() => change(() => deleteItem(item.id))}
+            onClick={(event) => {
+              // This row is about to go, so move focus to its neighbour's checkbox.
+              const row = event.currentTarget.closest("li");
+              const next = row?.nextElementSibling ?? row?.previousElementSibling;
+              next?.querySelector<HTMLInputElement>("input[type=checkbox]")?.focus();
+              change(() => deleteItem(item.id));
+            }}
           >
             Delete
           </button>
@@ -104,6 +120,7 @@ export function ItemRow({ item }: { item: Item }) {
 
 function EditForm({ item, onClose }: { item: Item; onClose: () => void }) {
   const errorId = useId();
+  const inputId = useId();
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     async (prev, form) => {
       const result = await editItem(item.id, prev, form);
@@ -116,10 +133,13 @@ function EditForm({ item, onClose }: { item: Item; onClose: () => void }) {
 
   return (
     <form action={formAction} className="flex flex-col gap-2" noValidate>
+      <label htmlFor={inputId} className="-mb-1 pl-1 text-sm font-medium">
+        Item text
+      </label>
       <div className="flex flex-wrap gap-2">
         <input
+          id={inputId}
           name="text"
-          aria-label="Item text"
           defaultValue={state.text}
           autoComplete="off"
           autoFocus

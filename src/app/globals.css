@@ -76,7 +76,8 @@ body {
   .btn-primary:focus-visible,
   .btn-ghost:focus-visible,
   .link:focus-visible,
-  .card-link:focus-visible {
+  .card-link:focus-visible,
+  .tick input:focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
   }
   /* Press feedback: everything tappable gives a little. */
