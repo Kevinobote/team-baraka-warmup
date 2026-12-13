@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { addItem } from "@/app/actions/items";
 import { ItemRow } from "@/components/ItemRow";
 import { TextForm } from "@/components/TextForm";
+import { openItemsLabel } from "@/lib/open-items";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
 /** Postgres returns this code when the id in the URL isn't a valid uuid. */
@@ -59,7 +60,12 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold wrap-anywhere">{list.name}</h1>
+      <div>
+        <h1 className="text-2xl font-semibold wrap-anywhere">{list.name}</h1>
+        <p className="mt-1 text-muted">
+          {openItemsLabel(list.items.filter((item) => !item.done).length)}
+        </p>
+      </div>
       <TextForm
         action={addItem.bind(null, list.id)}
         label="New item"
