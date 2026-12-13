@@ -111,6 +111,13 @@ Without `--remote`, the command changes your local database instead. A migration
 
 Free Supabase projects pause after about a week without use. Until judging ends, someone should log in to the live site every couple of days.
 
+## Security
+
+- Supabase Auth stores only a hash of each password, never the password itself.
+- Row Level Security lets each user reach only their own lists and items.
+- The app uses only the publishable key. The secret key is never in the code.
+- All traffic uses HTTPS, and every response sends security headers (see `next.config.ts`).
+
 ## Known issues
 
 - Email addresses aren't confirmed, so that judges can sign up and start straight away. This means someone could sign up with an address that isn't theirs.
