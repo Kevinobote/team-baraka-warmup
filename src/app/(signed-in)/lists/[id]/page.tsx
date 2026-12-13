@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { addItem } from "@/app/actions/items";
 import { ItemRow } from "@/components/ItemRow";
+import { RenameList } from "@/components/RenameList";
 import { TextForm } from "@/components/TextForm";
 import { openItemsLabel } from "@/lib/open-items";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
@@ -61,7 +62,10 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
   return (
     <>
       <div>
-        <h1 className="text-2xl font-semibold wrap-anywhere">{list.name}</h1>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="text-2xl font-semibold wrap-anywhere">{list.name}</h1>
+          <RenameList id={list.id} name={list.name} />
+        </div>
         <p className="mt-1 text-muted">
           {openItemsLabel(list.items.filter((item) => !item.done).length)}
         </p>
