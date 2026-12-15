@@ -31,14 +31,14 @@ export function TextForm({ action, label, placeholder, submitLabel, defaultValue
 
   return (
     <form action={formAction} className="flex flex-col gap-2" noValidate>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <input
           name="text"
           aria-label={label}
           placeholder={placeholder}
           defaultValue={state.text ?? defaultValue}
           autoComplete="off"
-          className="input min-w-0 flex-1"
+          className="input min-w-0 flex-1 basis-48"
           aria-invalid={Boolean(state.error)}
           aria-describedby={state.error ? errorId : undefined}
         />

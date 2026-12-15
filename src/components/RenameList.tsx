@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { renameList } from "@/app/actions/lists";
 import { TextForm } from "@/components/TextForm";
@@ -11,7 +12,9 @@ export function RenameList({ id, name }: { id: string; name: string }) {
   const close = () => dialog.current?.close();
 
   function open() {
-    setFormKey((key) => key + 1); // start with a fresh form each time
+    // Start with a fresh form each time. It must be in place before the pop-up opens,
+    // because that's when the browser puts the cursor in the first box.
+    flushSync(() => setFormKey((key) => key + 1));
     dialog.current?.showModal();
   }
 
