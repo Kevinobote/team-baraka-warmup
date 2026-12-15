@@ -35,9 +35,9 @@ export function AuthForm({ mode }: { mode: keyof typeof MODES }) {
   const describedBy = state.error ? "auth-error" : undefined;
 
   return (
-    <div className="card w-full max-w-sm">
-      <h1 className="text-2xl font-semibold">{copy.title}</h1>
-      <form action={formAction} className="mt-6 flex flex-col gap-4" noValidate>
+    <div>
+      <h1 className="font-display text-2xl font-bold">{copy.title}</h1>
+      <form action={formAction} className="mt-4 flex flex-col gap-4" noValidate>
         <label className="flex flex-col gap-1 text-sm font-medium">
           Email
           <input

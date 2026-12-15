@@ -4,12 +4,12 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { addItem } from "@/app/actions/items";
+import { ClothBorder } from "@/components/ClothBorder";
 import { DeleteList } from "@/components/DeleteList";
 import { ItemRow } from "@/components/ItemRow";
-import { Progress } from "@/components/Progress";
 import { RenameList } from "@/components/RenameList";
 import { TextForm } from "@/components/TextForm";
-import { listColor } from "@/lib/list-color";
+import { listCloth } from "@/lib/list-cloth";
 import { openItemsLabel } from "@/lib/open-items";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
@@ -18,7 +18,7 @@ const INVALID_ID = "22P02";
 
 export default function ListPage({ params }: PageProps<"/lists/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 pt-2 pb-12">
       <Link href="/" className="link inline-flex min-h-11 items-center self-start">
         ← All lists
       </Link>
@@ -56,7 +56,7 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
   if (!list) {
     return (
       <div className="card">
-        <h1 className="text-2xl font-semibold">List not found</h1>
+        <h1 className="font-display text-3xl font-bold">List not found</h1>
         <p className="mt-2 text-muted">It may have been deleted, or the link may be wrong.</p>
       </div>
     );
@@ -64,47 +64,55 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
 
   const total = list.items.length;
   const open = list.items.filter((item) => !item.done).length;
-  const color = listColor(list.id);
 
   return (
-    <>
-      <div
-        className="rounded-xl border-l-4 px-4 py-3"
-        style={{ borderColor: color, background: `color-mix(in srgb, ${color} 7%, transparent)` }}
-      >
-        {/* On a narrow screen, a long name takes the full width and the links move below it. */}
-        <div className="flex flex-wrap items-start justify-between gap-x-4">
-          <h1 className="min-w-0 pt-1.5 text-2xl font-semibold tracking-tight wrap-anywhere">
+    <div
+      {...listCloth(list.id)}
+      className="grid gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:items-start lg:gap-10"
+    >
+      <div className="cloth lg:sticky lg:top-6">
+        <div aria-hidden className="cloth-field hidden h-36 lg:block" />
+        <div className="px-5 pt-5 pb-2">
+          <h1 className="font-display text-3xl leading-tight font-bold wrap-anywhere sm:text-4xl">
             {list.name}
           </h1>
-          <div className="flex shrink-0 gap-4">
+          <p className="mt-3 flex flex-wrap justify-between gap-x-4 tabular-nums">
+            <span>{openItemsLabel(open)}</span>
+            {total > 0 && (
+              <span>
+                {total - open} of {total} done
+              </span>
+            )}
+          </p>
+          <div className="mt-2 flex gap-5">
             <RenameList id={list.id} name={list.name} />
             <DeleteList id={list.id} name={list.name} itemCount={total} />
           </div>
         </div>
-        <p className="mt-1 text-muted">{openItemsLabel(open)}</p>
-        <Progress done={total - open} total={total} color={color} />
+        <ClothBorder done={total - open} total={total} />
       </div>
-      <TextForm
-        action={addItem.bind(null, list.id)}
-        label="New item"
-        placeholder="New item, e.g. Milk"
-        submitLabel="Add"
-      />
-      {total > 0 && open === 0 && (
-        <p role="status" className="all-done card p-4 text-center font-semibold">
-          All done. Nice work.
-        </p>
-      )}
-      {total === 0 ? (
-        <p className="card text-muted">No items yet. Add your first one above.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {list.items.map((item) => (
-            <ItemRow key={item.id} item={item} />
-          ))}
-        </ul>
-      )}
-    </>
+      <div className="flex min-w-0 flex-col gap-6">
+        <TextForm
+          action={addItem.bind(null, list.id)}
+          label="New item"
+          placeholder="New item, e.g. Milk"
+          submitLabel="Add"
+        />
+        {total > 0 && open === 0 && (
+          <p role="status" className="all-done font-display text-2xl font-bold">
+            All done. Nice work.
+          </p>
+        )}
+        {total === 0 ? (
+          <p className="text-muted">No items yet. Add your first one above.</p>
+        ) : (
+          <ul className="divide-y divide-line rounded-md border border-line bg-surface">
+            {list.items.map((item) => (
+              <ItemRow key={item.id} item={item} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }

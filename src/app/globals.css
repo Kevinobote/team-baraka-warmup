@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7f9;
+  --background: #f6f6f5;
   --surface: #ffffff;
-  --foreground: #16181d;
-  --muted: #5b6270;
-  --line: #e2e5ea;
-  --accent: #0f766e;
-  --accent-strong: #115e59;
+  --foreground: #1b191a;
+  --muted: #5c585a;
+  --line: #dedbdc;
+  --field: #858083;
+  --accent: #2a3894;
   --danger: #b42318;
   --danger-bg: #fef3f2;
+  color-scheme: light dark;
 }
 
 @theme inline {
@@ -18,67 +19,262 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-field: var(--field);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-hanken);
+  --font-display: var(--font-ojuju);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0f1115;
-    --surface: #171a21;
-    --foreground: #eceef2;
-    --muted: #a3a9b6;
-    --line: #2a2f3a;
-    --accent: #2dd4bf;
-    --accent-strong: #5eead4;
+    --background: #141314;
+    --surface: #1e1c1d;
+    --foreground: #f2f0f1;
+    --muted: #aca7a9;
+    --line: #363234;
+    --field: #7d777a;
+    --accent: #b3bcff;
     --danger: #f97066;
     --danger-bg: #2a1513;
   }
 }
 
+/*
+ * Each list is a kanga, the printed cotton cloth of the East African coast: a strong ground
+ * colour, text in an ink that reads on it (4.5:1 or better), a deeper border and a print colour.
+ * The cloths look the same in light and dark mode, as real ones would.
+ */
+[data-cloth="red"] {
+  --cloth: #a51d2d;
+  --cloth-deep: #7c1020;
+  --cloth-ink: #ffffff;
+  --print: #ffc93c;
+}
+[data-cloth="indigo"] {
+  --cloth: #283593;
+  --cloth-deep: #1b2468;
+  --cloth-ink: #ffffff;
+  --print: #ff9f8c;
+}
+[data-cloth="marigold"] {
+  --cloth: #f2ae1c;
+  --cloth-deep: #9c1b22;
+  --cloth-ink: #2b1405;
+  --print: #ffd469;
+}
+[data-cloth="green"] {
+  --cloth: #0f5f43;
+  --cloth-deep: #08402c;
+  --cloth-ink: #ffffff;
+  --print: #f3cf4b;
+}
+[data-cloth="plum"] {
+  --cloth: #741b52;
+  --cloth-deep: #4f0f37;
+  --cloth-ink: #ffffff;
+  --print: #ffa54a;
+}
+[data-cloth="teal"] {
+  --cloth: #0b6a78;
+  --cloth-deep: #064854;
+  --cloth-ink: #ffffff;
+  --print: #ffdf9e;
+}
+
+[data-motif="cashew"] {
+  --motif: url("/cloth/cashew.svg");
+}
+[data-motif="star"] {
+  --motif: url("/cloth/star.svg");
+}
+[data-motif="flower"] {
+  --motif: url("/cloth/flower.svg");
+}
+[data-motif="diamond"] {
+  --motif: url("/cloth/diamond.svg");
+}
+[data-motif="sun"] {
+  --motif: url("/cloth/sun.svg");
+}
+[data-motif="leaf"] {
+  --motif: url("/cloth/leaf.svg");
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), sans-serif;
+  caret-color: var(--accent);
+}
+
+::selection {
+  background: #ffc93c;
+  color: #1b191a;
 }
 
 @layer components {
   .card {
-    @apply rounded-xl border border-line bg-surface p-6 shadow-sm;
+    @apply rounded-md border border-line bg-surface p-6;
   }
   .input {
-    @apply min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-foreground;
+    @apply min-h-11 rounded-md border border-field bg-surface px-3 text-base text-foreground placeholder:text-muted;
   }
   .input[aria-invalid="true"] {
     @apply border-danger;
   }
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-medium text-white disabled:opacity-60 dark:text-black;
+    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-foreground px-5 font-semibold text-background disabled:opacity-60;
   }
   @media (hover: hover) {
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-strong);
+      opacity: 0.86;
     }
     .card-link:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 14px rgb(0 0 0 / 0.1);
+      transform: translateY(-3px);
     }
   }
   .btn-ghost {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-muted hover:bg-background hover:text-foreground;
+    @apply inline-flex min-h-11 items-center justify-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted hover:bg-background hover:text-foreground;
   }
   .link {
-    @apply font-medium text-accent underline underline-offset-2;
+    @apply font-medium text-accent underline underline-offset-4;
   }
+
+  .cloth {
+    @apply overflow-hidden rounded-xs;
+    background: var(--cloth);
+    color: var(--cloth-ink);
+  }
+  .cloth-action {
+    @apply min-h-11 font-medium underline underline-offset-4;
+  }
+  /* Two layers of the same print: a faint one, and a bright one shown up to --printed. */
+  .cloth-border {
+    @apply relative block h-16;
+    background: var(--cloth-deep, transparent);
+  }
+  .cloth-border::before,
+  .cloth-border::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--print, var(--field));
+    mask:
+      url("/cloth/teeth-top.svg") repeat-x top left,
+      url("/cloth/teeth-bottom.svg") repeat-x bottom left,
+      var(--motif, url("/cloth/cashew.svg")) left center / 36px 36px round no-repeat;
+  }
+  .cloth-border::before {
+    opacity: 0.25;
+  }
+  .cloth-border::after {
+    clip-path: inset(0 calc(100% - var(--printed)) 0 0);
+    transition: clip-path 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* The middle of the cloth, covered in a quiet print of the motif. */
+  .cloth-field {
+    position: relative;
+    isolation: isolate;
+  }
+  .cloth-field::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--cloth-deep);
+    mask: var(--motif) center / 48px 48px;
+    opacity: 0.55;
+  }
+  /* A whole cloth with its border on all four sides. */
+  .cloth-frame {
+    @apply relative grid rounded-none p-11 lg:p-16;
+    background: var(--cloth-deep);
+  }
+  .cloth-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--print);
+    mask:
+      url("/cloth/teeth-top.svg") repeat-x top left,
+      url("/cloth/teeth-bottom.svg") repeat-x bottom left,
+      url("/cloth/teeth-left.svg") repeat-y top left,
+      url("/cloth/teeth-right.svg") repeat-y top right;
+  }
+  /* "space" fits whole motifs along each side, so the corners always line up. */
+  .cloth-frame::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    background: var(--print);
+    mask:
+      var(--motif) top left / 28px 28px space no-repeat,
+      var(--motif) bottom left / 28px 28px space no-repeat,
+      var(--motif) top left / 28px 28px no-repeat space,
+      var(--motif) top right / 28px 28px no-repeat space;
+  }
+  @media (width >= 64rem) {
+    .cloth-frame::after {
+      inset: 12px;
+      mask-size: 40px 40px;
+    }
+  }
+  .cloth-frame > .cloth-field {
+    background: var(--cloth);
+  }
+  .medallion {
+    fill: var(--print);
+  }
+  .medallion-ink {
+    fill: var(--cloth-ink);
+  }
+  .cloth-saying {
+    @apply px-4 py-3 lg:px-6 lg:py-5;
+    background: var(--cloth);
+    border: 2px solid var(--print);
+  }
+
   .input:focus-visible,
   .btn-primary:focus-visible,
   .btn-ghost:focus-visible,
   .link:focus-visible,
   .card-link:focus-visible,
-  .tick input:focus-visible {
+  .stamp:focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
+  }
+  .cloth-action:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  /* Ticking an item stamps the list's motif into the box. */
+  .stamp {
+    @apply grid size-7 cursor-pointer appearance-none place-items-center rounded-xs border-2 border-field bg-surface;
+  }
+  .stamp::after {
+    content: "";
+    width: 100%;
+    height: 100%;
+    background: var(--print);
+    mask: var(--motif) center / 92% no-repeat;
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  .stamp:checked {
+    border-color: var(--cloth-deep);
+    background: var(--cloth-deep);
+  }
+  .stamp:checked::after {
+    opacity: 1;
+    transform: none;
+    transition:
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 80ms linear;
+  }
+  @media (forced-colors: active) {
+    .stamp {
+      appearance: auto;
+    }
   }
   /* Press feedback: everything tappable gives a little. */
   .btn-primary,
@@ -109,10 +305,6 @@ body {
     background-size: 100% 1px;
     color: var(--muted);
   }
-  .progress-fill {
-    transform-origin: left;
-    transition: transform 200ms ease-out;
-  }
   .all-done {
     transition:
       opacity 250ms ease-out,
@@ -128,13 +320,14 @@ body {
     .card-link,
     .tick,
     .strike,
-    .progress-fill,
+    .cloth-border::after,
+    .stamp:checked::after,
     .all-done {
       transition: none;
     }
   }
   .error {
-    @apply rounded-lg px-3 py-2 text-sm text-danger;
+    @apply rounded-md px-3 py-2 text-sm text-danger;
     background: var(--danger-bg);
   }
 }

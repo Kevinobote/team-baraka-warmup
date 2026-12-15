@@ -4,16 +4,16 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { createList } from "@/app/actions/lists";
-import { Progress } from "@/components/Progress";
+import { ClothBorder } from "@/components/ClothBorder";
 import { TextForm } from "@/components/TextForm";
-import { listColor } from "@/lib/list-color";
+import { listCloth } from "@/lib/list-cloth";
 import { openItemsLabel } from "@/lib/open-items";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
 export default function ListsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Your lists</h1>
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
+      <h1 className="font-display text-4xl font-bold sm:text-5xl">Your lists</h1>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Lists />
       </Suspense>
@@ -37,38 +37,51 @@ async function Lists() {
 
   return (
     <>
-      <TextForm
-        action={createList}
-        label="New list name"
-        placeholder="New list, e.g. Groceries"
-        submitLabel="Create list"
-      />
+      <div className="max-w-xl">
+        <TextForm
+          action={createList}
+          label="New list name"
+          placeholder="New list, e.g. Groceries"
+          submitLabel="Create list"
+        />
+      </div>
       {error && (
         <p role="alert" className="error">
           Couldn&apos;t load your lists. Refresh the page to try again.
         </p>
       )}
       {lists?.length === 0 && (
-        <p className="card text-muted">No lists yet. Create your first one above.</p>
+        <div className="max-w-xl overflow-hidden rounded-xs border border-line bg-surface">
+          <p className="p-5 text-muted">No lists yet. Create your first one above.</p>
+          <ClothBorder done={0} total={0} />
+        </div>
       )}
       {lists && lists.length > 0 && (
-        <ul className="flex flex-col gap-3">
+        <ul className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lists.map((list) => {
             const total = list.total[0]?.count ?? 0;
             const open = list.open[0]?.count ?? 0;
-            const color = listColor(list.id);
             return (
               <li key={list.id}>
                 <Link
                   href={`/lists/${list.id}`}
-                  className="card card-link block border-l-4 p-4 font-medium wrap-anywhere"
-                  style={{ borderLeftColor: color }}
+                  {...listCloth(list.id)}
+                  className="cloth card-link flex h-full flex-col justify-between gap-6"
                 >
-                  {list.name}
-                  <span className="mt-1 block text-sm font-normal text-muted">
-                    {openItemsLabel(open)}
+                  <span className="px-5 pt-5 font-display text-2xl leading-tight font-bold wrap-anywhere">
+                    {list.name}
                   </span>
-                  <Progress done={total - open} total={total} color={color} />
+                  <span>
+                    <span className="flex flex-wrap justify-between gap-x-4 px-5 pb-4 tabular-nums">
+                      <span>{openItemsLabel(open)}</span>
+                      {total > 0 && (
+                        <span>
+                          {total - open} of {total} done
+                        </span>
+                      )}
+                    </span>
+                    <ClothBorder done={total - open} total={total} />
+                  </span>
                 </Link>
               </li>
             );

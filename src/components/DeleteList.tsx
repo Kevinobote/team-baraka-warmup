@@ -14,15 +14,15 @@ export function DeleteList({ id, name, itemCount }: Props) {
 
   return (
     <>
-      <button type="button" onClick={() => dialog.current?.showModal()} className="link min-h-11">
+      <button type="button" onClick={() => dialog.current?.showModal()} className="cloth-action">
         Delete
       </button>
       <dialog
         ref={dialog}
         aria-labelledby="delete-list-title"
-        className="card m-auto w-[calc(100%-2rem)] max-w-md text-inherit backdrop:bg-black/60"
+        className="card m-auto w-[calc(100%-2rem)] max-w-md text-foreground backdrop:bg-black/60"
       >
-        <h2 id="delete-list-title" className="text-xl font-semibold wrap-anywhere">
+        <h2 id="delete-list-title" className="font-display text-2xl font-bold wrap-anywhere">
           Delete list “{name}”?
         </h2>
         <p className="mt-2 text-muted">
