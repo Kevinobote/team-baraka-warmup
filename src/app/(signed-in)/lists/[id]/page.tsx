@@ -95,7 +95,7 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
         <TextForm
           action={addItem.bind(null, list.id)}
           label="New item"
-          placeholder="New item, e.g. Milk"
+          placeholder="e.g. Call Mum, or 2 kg rice"
           submitLabel="Add"
         />
         {total > 0 && open === 0 && (

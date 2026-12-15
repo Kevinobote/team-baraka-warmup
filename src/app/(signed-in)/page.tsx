@@ -13,7 +13,13 @@ import { createClient, getCurrentUser } from "@/lib/supabase/server";
 export default function ListsPage() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="font-display text-4xl font-bold sm:text-5xl">Your lists</h1>
+      <div>
+        <h1 className="font-display text-4xl font-bold sm:text-5xl">Your lists</h1>
+        <p className="mt-2 text-muted">
+          Make a list for anything: work, shopping, a trip. Open it to add items, and tick them off as
+          you finish.
+        </p>
+      </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
         <Lists />
       </Suspense>
@@ -41,7 +47,7 @@ async function Lists() {
         <TextForm
           action={createList}
           label="New list name"
-          placeholder="New list, e.g. Groceries"
+          placeholder="e.g. Work or Groceries"
           submitLabel="Create list"
         />
       </div>
