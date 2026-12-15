@@ -49,3 +49,19 @@ export async function renameList(listId: string, _prev: FormState, form: FormDat
   revalidatePath("/", "layout"); // refreshes both the list page and the home page
   return {};
 }
+
+export async function deleteList(listId: string): Promise<FormState> {
+  if (!(await getCurrentUser())) redirect("/login");
+
+  const supabase = await createClient();
+  // The database deletes the list's items with it, and only lets users delete their own lists.
+  // A list that's already gone isn't an error: the lists page is still the right place to go.
+  const { error } = await supabase.from("lists").delete().eq("id", listId);
+  if (error) {
+    console.error("Deleting a list failed:", error.message);
+    return { error: "Couldn't delete the list. Please try again." };
+  }
+
+  revalidatePath("/", "layout"); // so no page still shows the deleted list
+  redirect("/");
+}
