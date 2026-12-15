@@ -56,7 +56,7 @@ export function ItemRow({ item }: { item: Item }) {
   }
 
   return (
-    <li className="card p-3">
+    <li className="p-2">
       {editing ? (
         <EditForm item={item} onClose={close} />
       ) : (
@@ -66,7 +66,7 @@ export function ItemRow({ item }: { item: Item }) {
             <input
               ref={checkbox}
               type="checkbox"
-              className="size-5 cursor-pointer accent-accent"
+              className="stamp"
               aria-label={`Done: ${item.text}`}
               checked={done}
               onChange={(event) => {

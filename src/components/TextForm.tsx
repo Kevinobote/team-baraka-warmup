@@ -50,7 +50,7 @@ export function TextForm({ action, label, placeholder, submitLabel, defaultValue
           {submitLabel}
         </button>
         {onCancel && (
-          <button type="button" className="link shrink-0" onClick={onCancel}>
+          <button type="button" className="link min-h-11 shrink-0" onClick={onCancel}>
             Cancel
           </button>
         )}

@@ -12,7 +12,7 @@ import { getCurrentUser } from "@/lib/supabase/server";
 export default function SignedInLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <Suspense fallback={<div className="h-[69px] border-b border-line bg-surface" />}>
+      <Suspense fallback={<div className="h-17" />}>
         <Header />
       </Suspense>
       {children}
