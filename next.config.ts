@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // A form sent without a connection waits and is retried, instead of crashing the page.
+    useOffline: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

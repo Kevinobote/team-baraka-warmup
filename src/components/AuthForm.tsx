@@ -73,9 +73,9 @@ export function AuthForm({ mode }: { mode: keyof typeof MODES }) {
           {pending ? copy.pending : copy.submit}
         </button>
       </form>
-      <p className="mt-6 text-sm text-muted">
+      <p className="mt-4 text-sm text-muted">
         {copy.switchText}{" "}
-        <Link href={copy.switchHref} className="link">
+        <Link href={copy.switchHref} className="link inline-flex min-h-11 items-center">
           {copy.switchLink}
         </Link>
       </p>

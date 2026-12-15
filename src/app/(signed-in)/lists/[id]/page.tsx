@@ -4,8 +4,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { addItem } from "@/app/actions/items";
+import { DeleteList } from "@/components/DeleteList";
 import { ItemRow } from "@/components/ItemRow";
 import { Progress } from "@/components/Progress";
+import { RenameList } from "@/components/RenameList";
 import { TextForm } from "@/components/TextForm";
 import { listColor } from "@/lib/list-color";
 import { openItemsLabel } from "@/lib/open-items";
@@ -68,9 +70,18 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
     <>
       <div
         className="rounded-xl border-l-4 px-4 py-3"
-        style={{ borderColor: color, background: `color-mix(in srgb, ${color} 10%, transparent)` }}
+        style={{ borderColor: color, background: `color-mix(in srgb, ${color} 7%, transparent)` }}
       >
-        <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{list.name}</h1>
+        {/* On a narrow screen, a long name takes the full width and the links move below it. */}
+        <div className="flex flex-wrap items-start justify-between gap-x-4">
+          <h1 className="min-w-0 pt-1.5 text-2xl font-semibold tracking-tight wrap-anywhere">
+            {list.name}
+          </h1>
+          <div className="flex shrink-0 gap-4">
+            <RenameList id={list.id} name={list.name} />
+            <DeleteList id={list.id} name={list.name} itemCount={total} />
+          </div>
+        </div>
         <p className="mt-1 text-muted">{openItemsLabel(open)}</p>
         <Progress done={total - open} total={total} color={color} />
       </div>
