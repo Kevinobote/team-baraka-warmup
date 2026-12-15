@@ -6,8 +6,10 @@ import { Suspense } from "react";
 import { addItem } from "@/app/actions/items";
 import { DeleteList } from "@/components/DeleteList";
 import { ItemRow } from "@/components/ItemRow";
+import { Progress } from "@/components/Progress";
 import { RenameList } from "@/components/RenameList";
 import { TextForm } from "@/components/TextForm";
+import { listColor } from "@/lib/list-color";
 import { openItemsLabel } from "@/lib/open-items";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
 
@@ -60,19 +62,28 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
     );
   }
 
+  const total = list.items.length;
+  const open = list.items.filter((item) => !item.done).length;
+  const color = listColor(list.id);
+
   return (
     <>
-      <div>
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="text-2xl font-semibold wrap-anywhere">{list.name}</h1>
+      <div
+        className="rounded-xl border-l-4 px-4 py-3"
+        style={{ borderColor: color, background: `color-mix(in srgb, ${color} 7%, transparent)` }}
+      >
+        {/* On a narrow screen, a long name takes the full width and the links move below it. */}
+        <div className="flex flex-wrap items-start justify-between gap-x-4">
+          <h1 className="min-w-0 pt-1.5 text-2xl font-semibold tracking-tight wrap-anywhere">
+            {list.name}
+          </h1>
           <div className="flex shrink-0 gap-4">
             <RenameList id={list.id} name={list.name} />
-            <DeleteList id={list.id} name={list.name} itemCount={list.items.length} />
+            <DeleteList id={list.id} name={list.name} itemCount={total} />
           </div>
         </div>
-        <p className="mt-1 text-muted">
-          {openItemsLabel(list.items.filter((item) => !item.done).length)}
-        </p>
+        <p className="mt-1 text-muted">{openItemsLabel(open)}</p>
+        <Progress done={total - open} total={total} color={color} />
       </div>
       <TextForm
         action={addItem.bind(null, list.id)}
@@ -80,7 +91,12 @@ async function List({ params }: Pick<PageProps<"/lists/[id]">, "params">) {
         placeholder="New item, e.g. Milk"
         submitLabel="Add"
       />
-      {list.items.length === 0 ? (
+      {total > 0 && open === 0 && (
+        <p role="status" className="all-done card p-4 text-center font-semibold">
+          All done. Nice work.
+        </p>
+      )}
+      {total === 0 ? (
         <p className="card text-muted">No items yet. Add your first one above.</p>
       ) : (
         <ul className="flex flex-col gap-3">

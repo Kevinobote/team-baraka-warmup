@@ -28,13 +28,17 @@ export function TextForm({ action, label, placeholder, submitLabel, defaultValue
     {},
   );
   const errorId = useId();
+  const inputId = useId();
 
   return (
     <form action={formAction} className="flex flex-col gap-2" noValidate>
+      <label htmlFor={inputId} className="-mb-1 text-sm font-medium">
+        {label}
+      </label>
       <div className="flex flex-wrap gap-2">
         <input
+          id={inputId}
           name="text"
-          aria-label={label}
           placeholder={placeholder}
           defaultValue={state.text ?? defaultValue}
           autoComplete="off"
