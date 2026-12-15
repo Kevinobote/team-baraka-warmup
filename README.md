@@ -1,56 +1,51 @@
-# Baraka To-Do · Team warmup
-
-## For judges
+# Baraka To-Do
 
 - **Live app:** https://team-baraka-warmup.vercel.app
 - **Email:** `judges@example.com`
 - **Password:** `letsget2onemil`
 
-This demo account already has a "Groceries" list with done and open items.
+This test account already has a "Groceries" list with done and open items. You can also sign up with any email address: there's no confirmation step.
 
-Team Baraka's warmup for the ATF AI Challenge: a **to-do list web app with user accounts**, live on a public HTTPS URL. Passing the warmup unlocks the AI evaluation and the 90-day build.
+![Six lists, each shown as a coloured cloth with a patterned border](docs/screenshot-lists.png)
 
-- **The brief:** [docs/Warm_Up_Brief_ToDo_Web_App.pdf](docs/Warm_Up_Brief_ToDo_Web_App.pdf)
-- **Checklist:** [docs/CHECKLIST.md](docs/CHECKLIST.md), every requirement as a tick box
-- **Time:** 7 days from the moment the warmup unlocks
-- **Judged on:** how well we build, secure and ship it, not feature count. A feature that doesn't work on the live URL counts as missing.
+## What we built
 
-## How we split the work
+A to-do list web app with user accounts, by Team Baraka, for the ATF AI Challenge warmup ([brief](docs/Warm_Up_Brief_ToDo_Web_App.pdf)).
 
-The work is broken into [GitHub issues](../../issues), grouped into three milestones:
+- **Accounts:** sign up, log in and log out. You stay logged in after a refresh, and signed-out visitors are sent to the login page.
+- **Lists:** create, rename and delete, with a confirmation before deleting. Each list shows how many items are open.
+- **Items:** add, edit, tick, untick and delete. Done items are struck through and move to the bottom.
+- **Any device:** everything is saved on the server, so your lists follow you. The layout works on phones and desktops, in light and dark mode.
+- **Lost connection:** if you go offline, the app says so. Keep the page open and it saves your change when you're back.
 
-| Milestone | What | Rule |
-| --- | --- | --- |
-| **1 · Core app** | Accounts, lists, items, data privacy | Everything here is required |
-| **2 · Ship it** | Deploy, test account, final README, end-to-end check | Required: without a live URL we aren't judged |
-| **3 · Stretch** | Extras such as dark mode, filters, CI | Only after milestones 1 and 2 work on the live URL |
+Each list is designed as a kanga, the printed cotton cloth of the East African coast. Its border prints a little further with every item you finish. Kangas carry a saying, and ours is *Haba na haba hujaza kibaba*: little by little fills the measure.
 
-**To pick an issue:**
+![An open list: three of five items are done, so three fifths of the border is printed](docs/screenshot-list.png)
 
-1. Open the [issues list](../../issues). Issues marked `good first issue` are a gentle start.
-2. Check the issue's **Depends on** line. Start only when those issues are done, or agree with whoever owns them.
-3. Comment "I'll take this" and assign yourself (**Assignees → assign yourself**). Take one issue at a time.
-4. If you're stuck for more than a few hours, say so in the issue or on WhatsApp. Asking early is better than missing the deadline.
-
-## How we work
-
-1. **Branch per issue:** `git switch -c 12-rename-list` (issue number, then a short name).
-2. **Small commits** with clear messages, e.g. `feat(lists): rename a list`.
-3. **Open a pull request** into `main` and write `Closes #12` in the description so the issue closes on merge.
-4. **The lead reviews and merges.** Anyone is welcome to review the lead's PRs. Reviewers: try it locally, check it against the issue's "Done when" list, and look for leaked secrets.
-5. **Never commit secrets.** `.env.local` is git-ignored; only `.env.example` (with placeholder values) is committed.
-
-## Stack (proposed)
+## Stack and hosting
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| Web app | Next.js 16 (App Router), React, TypeScript, Tailwind CSS | One codebase for pages and server code; free hosting on Vercel |
-| Accounts and database | Supabase (Auth + Postgres) | Password hashing is built in, and Row Level Security lets the database itself keep each user's data private |
-| Hosting | Vercel (app) + Supabase Cloud (database) | Both free and always on, so judges never hit a sleeping server |
+| Web app | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 | Pages and server code in one project |
+| Accounts and database | Supabase (Auth and Postgres) | It handles passwords safely, and the database itself can keep each user's data private |
+| Hosting | Vercel for the app, Supabase Cloud for the database | Every merge to `main` goes live automatically |
 
-If you'd prefer a different stack, raise it in the first issue before anyone builds on this one.
+The browser never talks to the database. Pages and form submissions run on our server, which calls Supabase as the signed-in user.
 
-> **Heads-up:** this Next.js version has breaking changes from older tutorials. For example, `middleware.ts` is now `proxy.ts`. Read [AGENTS.md](AGENTS.md) and the docs in `node_modules/next/dist/docs/` before relying on an older guide.
+| Folder | What's in it |
+| --- | --- |
+| `src/app` | Pages, and the server actions that change data (`actions/`) |
+| `src/components` | Forms, pop-ups, item rows and the cloth design |
+| `src/lib` | Supabase clients, validation and small helpers |
+| `supabase/migrations` | Tables, limits and privacy rules |
+| `tests` | Tests that try to reach another user's data |
+
+## Security
+
+- **Private data:** Postgres Row Level Security lets each user reach only their own lists and items, even with an edited URL or a hand-made API request. `npm run test:rls` checks this.
+- **Passwords:** Supabase Auth stores only a hash, never the password.
+- **Secrets:** the app uses only Supabase's publishable key, which is safe to share. There are no secret keys in this repository.
+- **Transport:** all traffic uses HTTPS, and every response sends security headers (see `next.config.ts`).
 
 ## Run it locally
 
@@ -72,9 +67,9 @@ npm run dev                      # http://localhost:3000
 npx supabase stop                # when you're done
 ```
 
-Local sign-ups need no email confirmation. Supabase Studio, to look at the database, is at http://127.0.0.1:54323.
+If `supabase start` says a port is already in use, another Supabase project is probably running. Stop that one first.
 
-After pulling changes that add a migration, run `npx supabase migration up` to apply it.
+Local sign-ups need no email confirmation. Supabase Studio, to look at the database, is at http://127.0.0.1:54323.
 
 To check that users can't reach each other's data, with the database running:
 
@@ -82,58 +77,13 @@ To check that users can't reach each other's data, with the database running:
 npm run test:rls
 ```
 
-## Deploy
-
-The app is live at **https://team-baraka-warmup.vercel.app**. Vercel runs the app and Supabase Cloud runs the accounts and database, both on free plans.
-
-**Every merge to `main` updates the live site automatically.** The database doesn't update by itself. If a pull request adds a migration, the lead applies it before merging:
-
-```bash
-npx supabase db push --remote --dry-run    # shows what would be applied
-npx supabase db push --remote              # applies it to the live database
-```
-
-Without `--remote`, the command changes your local database instead. A migration must also work with the code that's already live, because it goes in first.
-
-### Set it up from scratch
-
-1. **Create a Supabase project** on the free plan at [supabase.com](https://supabase.com/dashboard). Keep "Enable Data API" on, turn off "Grant API access to new tables automatically", and save the database password in a password manager.
-2. **Set up sign-in.** Under Authentication > Sign In / Providers, turn off **Confirm email**. Then open **Email** and set the minimum password length to 8.
-3. **Add the tables and privacy rules.** The project ref is the last part of the project's dashboard URL.
-
-   ```bash
-   npx supabase login
-   npx supabase link <project-ref>
-   npx supabase db push --remote
-   ```
-
-4. **Import this repository** at [vercel.com/new](https://vercel.com/new). Give Vercel access to this repository only, and skip the optional Supabase integration.
-5. **Add two environment variables** in Vercel before deploying:
-   - `NEXT_PUBLIC_SUPABASE_URL`: `https://<project-ref>.supabase.co`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the key that starts with `sb_publishable_`, under Project Settings > API Keys. Never use the secret key: it skips every privacy rule.
-6. **Deploy**, then sign up on the live URL to check that it works.
-
-`vercel.json` runs the app in Stockholm (`arn1`) because our database is there. If your Supabase project is in another region, pick the [closest Vercel region](https://vercel.com/docs/regions).
-
-### Keep it running
-
-Free Supabase projects pause after about a week without use. Until judging ends, someone should log in to the live site every couple of days.
-
-## Security
-
-- Supabase Auth stores only a hash of each password, never the password itself.
-- Row Level Security lets each user reach only their own lists and items.
-- The app uses only the publishable key. The secret key is never in the code.
-- All traffic uses HTTPS, and every response sends security headers (see `next.config.ts`).
+To host your own copy, see [docs/DEPLOY.md](docs/DEPLOY.md). To work on the code, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Known issues
 
-- Email addresses aren't confirmed, so that judges can sign up and start straight away. This means someone could sign up with an address that isn't theirs.
-
-## Deliverables (what we submit)
-
-- [ ] Live URL of the deployed app
-- [ ] Repository link (shared with the judges if private)
-- [ ] This README, finished: what we built, stack and hosting, how to run it locally, known issues
-- [ ] Test account (email and password) with at least one list holding both done and open items
-- [ ] Optional: a demo video of 3 minutes or less
+- **Email addresses aren't confirmed.** This lets judges sign up and start straight away, but someone could sign up with an address that isn't theirs.
+- **There's no password reset.** A forgotten password can't be recovered from the app.
+- **An item can be added twice.** If the connection drops after an item is saved but before the app hears back, the retry adds it again. Delete the extra one.
+- **Other open devices don't update by themselves.** Refresh to see changes made elsewhere.
+- **Login is slow to fail if Supabase is down.** It can take about 25 seconds to show an error.
+- **Safari hasn't been tested yet.** We tested in Chrome and Firefox, and at phone and tablet sizes in Chrome.
